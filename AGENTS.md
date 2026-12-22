@@ -32,8 +32,10 @@ Eén Swift-bestand: `Sources/main.swift` (AppKit + AVFoundation + Carbon). Geen 
 
 ## Bestanden
 
+- `Assets/AppIcon.icns`: app-icoon (SF Symbol `mic.fill` op blauw-cyaan verloop)
+- `Assets/make-icon.swift`: genereert de 1024-px bron-PNG voor het icoon
 - `Sources/main.swift`: volledige app
-- `Info.plist`: bundle `com.coen.dicteer`, `LSUIElement`, microfoonbeschrijving, URL-scheme `dicteer`
+- `Info.plist`: bundle `com.coen.dicteer`, `LSUIElement`, icoon, microfoonbeschrijving, URL-scheme `dicteer`
 - `build.sh`: compileert met `swiftc -O -swift-version 5` naar `/Applications/Dicteer.app` en doet ad-hoc codesign
 - `com.coen.dicteer.plist`: LaunchAgent voor start bij inloggen met `--background`
 - `~/.local/bin/cohere-transcribe`: externe CLI, geen deel van deze repo (zie hieronder)
