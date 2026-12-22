@@ -101,10 +101,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var audioFile: AVAudioFile?
     private var recordingURL: URL?
     private var isRecording = false
+    private var isStarting = false
     private var isProcessing = false
     private var handledURL = false
     private var lastText: String?
     private var ollamaStarting = false
+    private var promptedAccessibility = false
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         logLine("start args=\(CommandLine.arguments)")
@@ -201,7 +203,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @objc private func toggleAction() { toggle() }
 
     func toggle() {
-        if isProcessing {
+        if isProcessing || isStarting {
             logLine("toggle genegeerd: bezig")
             return
         }
@@ -209,16 +211,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func startRecording() {
+        isStarting = true
         switch AVCaptureDevice.authorizationStatus(for: .audio) {
         case .authorized:
+            isStarting = false
             beginRecording()
         case .notDetermined:
             AVCaptureDevice.requestAccess(for: .audio) { granted in
                 DispatchQueue.main.async {
+                    self.isStarting = false
                     if granted { self.beginRecording() } else { self.micDenied() }
                 }
             }
         default:
+            isStarting = false
             micDenied()
         }
     }
@@ -433,10 +439,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             hud.hide(after: 1.3)
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.06) { self.pasteFromClipboard() }
         } else {
-            hud.show("Staat op klembord. Geef toegang tot Accessibility om direct te plakken.", color: .systemOrange)
-            hud.hide(after: 7)
-            let options = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary
-            AXIsProcessTrustedWithOptions(options)
+            hud.show("Staat op klembord. Accessibility-toegang nodig om direct te plakken.", color: .systemOrange)
+            hud.hide(after: 5)
+            if !promptedAccessibility {
+                promptedAccessibility = true
+                let options = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary
+                AXIsProcessTrustedWithOptions(options)
+            }
         }
     }
 
